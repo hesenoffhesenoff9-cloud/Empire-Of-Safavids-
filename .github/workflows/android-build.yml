@@ -1,3 +1,4 @@
+
 name: Build Empire of Safavids Android
 
 on:
@@ -15,30 +16,37 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
-      - name: Extract game project
+      - name: Install Android packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract game
         run: |
           unzip -q empire-of-safavids-v3_35.zip -d source
           APP_DIR="source/empire-of-safavids-v3_35/empire-of-safavids"
           test -f "$APP_DIR/index.html"
           test -f "$APP_DIR/capacitor.config.json"
-          echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
+          echo "APP_DIR=$APP_DIR" >> $GITHUB_ENV
 
       - name: Install Capacitor
         run: |
@@ -76,4 +84,3 @@ jobs:
             ${{ env.APP_DIR }}/android/app/build/outputs/bundle/debug/*.aab
           if-no-files-found: error
           retention-days: 14
-          
