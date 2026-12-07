@@ -48,6 +48,20 @@ jobs:
           test -f "$APP_DIR/capacitor.config.json"
           echo "APP_DIR=$APP_DIR" >> $GITHUB_ENV
 
+      - name: Prepare web files
+        run: |
+          mkdir -p "$APP_DIR/www"
+          cp -a "$APP_DIR/index.html" "$APP_DIR/www/"
+          cp -a "$APP_DIR/js" "$APP_DIR/www/"
+          cp -a "$APP_DIR/assets" "$APP_DIR/www/"
+          if [ -d "$APP_DIR/css" ]; then
+            cp -a "$APP_DIR/css" "$APP_DIR/www/"
+          fi
+          if [ -d "$APP_DIR/images" ]; then
+            cp -a "$APP_DIR/images" "$APP_DIR/www/"
+          fi
+          node -e "const fs=require('fs'); const p=process.env.APP_DIR+'/capacitor.config.json'; const c=JSON.parse(fs.readFileSync(p)); c.webDir='www'; fs.writeFileSync(p,JSON.stringify(c,null,2));"
+
       - name: Install Capacitor
         run: |
           cd "$APP_DIR"
